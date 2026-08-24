@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation — `AllImages` in the getting-started model is a tiling template (2026-08-24)
+
+`docs/src/getting_started.md` and `examples/bloch_mt.jl` build a one-atom `AllImages`
+basis and set its coefficient by hand. Both now say why that is not a shortcut: on the
+reference cell both ends of a self-image pair carry the same spin, so the column is a
+constant and carries no configuration information — it becomes a real bond only after
+`TiledHamiltonian` makes the images distinct sites. SLCE now refuses to FIT such a
+basis at the `SLCEDataset` door; the fitting route is a supercell with `MinimumImage`.
+
 ### Fixed — S(q,ω) subtracts the mean of the ANALYZED span (review 2026-08-11 M6)
 
 **Changes S(q,ω) numbers whenever the trimmed window is not a power of two.**

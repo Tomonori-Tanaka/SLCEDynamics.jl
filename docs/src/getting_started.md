@@ -38,6 +38,15 @@ H = TiledHamiltonian(model; dims = (2, 2, 2))       # training cell → 2×2×2 
 prob = LLGProblem(H; magmom = 2.2, alpha = 0.5)     # magmom in μ_B
 ```
 
+!!! note "`AllImages` here is a tiling template, not a fitted model"
+    The six nearest neighbors of the one-atom cell are periodic images of that atom,
+    which only `AllImages` can express — but on the reference cell both ends of such a
+    pair carry the same spin, so the single column is a constant and the coefficient
+    must be set by hand (as above). It becomes a real bond only once
+    `TiledHamiltonian` expands the images into distinct sites. `SLCE.SLCEDataset`
+    refuses a self-image basis at the fitting door; to fit this model from data, build
+    on a supercell with `MinimumImage`, where the neighbors are distinct atoms.
+
 [`LLGProblem`](@ref) resolves the LLG prefactor and the (here zero) Zeeman gradient
 once at construction; `magmom`, `alpha`, and `g` accept a scalar, a per-training-cell
 -atom vector, or a per-site vector.

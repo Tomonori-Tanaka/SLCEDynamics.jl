@@ -34,6 +34,12 @@ cell = Crystal(lat, reshape([0.0, 0.0, 0.0], 3, 1), [1], ["Fe"])
 basis = SLCEBasis(cell, BasisSpec(; nbody = 2, cutoff = 1.1, lmax = [1],
                                  soc = false);
                  backend = SpglibBackend(), images = AllImages())
+# `AllImages` is what lets a one-atom cell express its own-image NN bond. The
+# resulting basis is a TILING TEMPLATE: on the reference cell both ends carry the
+# same spin, so the column is a constant and the coefficient is set by hand below.
+# It becomes a real bond only after `TiledHamiltonian` makes the images distinct
+# sites; `SLCE.SLCEDataset` refuses to FIT such a basis (build on a supercell with
+# `MinimumImage` for that).
 model = SLCEModel(basis, 0.0, fill(-0.01, n_salcs(basis)))
 H = TiledHamiltonian(model; dims = (dims, dims, dims))
 N = n_sites(H)
