@@ -353,6 +353,11 @@ end
 # Unweighted mean direction over active sites (the sibling magnetization
 # convention); zero when no site is active.
 function _mean_active(H::TiledHamiltonian, config::SpinConfig)::SVector{3,Float64}
+    # The same arithmetic as SLCEMonteCarlo's `:m` observable (`_mean_spin`), so
+    # `mean_spins` and `series[:m]` agree bitwise: on an all-spin-active lattice the
+    # pairwise `sum`, otherwise the sequential masked loop. A sequential loop
+    # everywhere differed from the pairwise sum by ULPs on large lattices.
+    H.n_spin_active == n_sites(H) > 0 && return sum(config) / H.n_spin_active
     acc = zero(SVector{3,Float64})
     na = 0
     @inbounds for s = 1:n_sites(H)

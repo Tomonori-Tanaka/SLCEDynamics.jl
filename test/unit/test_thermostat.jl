@@ -30,6 +30,24 @@
         end
     end
 
+    @testset "single-spin Boltzmann under HeunProjected (gate e, second integrator)" begin
+        # The same gate for the other integrator, which had no finite-T equilibrium
+        # check. Measured 2026-11-15 at these seeds: z = +0.04 (α = 1) and −0.24
+        # (α = 0.5); over four seeds |z| ≤ 1.64, like DepondtMertens. Resolution: the
+        # Itô-shaped mutant (the thermal field fed to the predictor stage only) gives
+        # z ≈ −85, so 3σ has room on both sides.
+        for (α, seed) in ((1.0, 42), (0.5, 43))
+            r = run_llg(prob1(α), _uniaxial_config(0.3); dt = 0.05,
+                        nsteps = 300_000, kT = kt, seed = seed,
+                        measure_interval = 10, observables = obs1,
+                        integrator = HeunProjected())
+            st = equilibrium_stats(r; evaluables = Evaluable[])
+            @test abs(st[:ez2].mean[1] - ez2_exact) < 3 * st[:ez2].err[1]
+            @test abs(st[:energy].mean[1] - e_exact) < 3 * st[:energy].err[1]
+            @test st[:ez2].err[1] < 0.01
+        end
+    end
+
     @testset "noise determinism and stream properties" begin
         p = prob1(1.0)
         c0 = _uniaxial_config(0.3)

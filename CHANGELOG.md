@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — `mean_spins` equals the `:m` observable bitwise; a finite-T gate for `HeunProjected` (2026-11-15)
+
+- `_mean_active` now forms the mean with the same arithmetic as SLCEMonteCarlo's `:m`
+  observable (the pairwise `sum` on an all-spin-active lattice, the masked loop
+  otherwise). It used a sequential loop everywhere, which differed from `:m` by ULPs on
+  large lattices; the cross-check in `test_observables.jl` is now `==`. `mean_spins` of
+  an all-active run moves at ULP level. (OPEN-WORK M-7.)
+- New gate: the single-spin Boltzmann distribution under `HeunProjected` (α = 1 and
+  0.5), the same 3σ check `DepondtMertens` already had. Measured |z| ≤ 1.64 over four
+  seeds; an Itô-shaped mutant (thermal field in the predictor stage only) reads
+  z ≈ −85. (D-3.)
+- Comment: the quantum filter's "F1 certificate transfers verbatim" holds in the warped
+  frequency; in the physical one the bilinear warp costs −0.4 % at x = 2 and −4.1 % at
+  x = 4 at τ = 0.1, a quarter of that at the recommended τ = 0.05. (D-2.)
+
 ### Documentation — `AllImages` in the getting-started model is a tiling template (2026-08-24)
 
 `docs/src/getting_started.md` and `examples/bloch_mt.jl` build a one-atom `AllImages`

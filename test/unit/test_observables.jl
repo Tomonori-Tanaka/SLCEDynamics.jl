@@ -16,10 +16,10 @@
         for o in obs
             @test size(r.series[o.name]) == (o.ncomp, nm)
         end
-        # :m is the MC magnetization convention — matches mean_spins (both are
-        # active-site means; summation order may differ, hence ≈ not ==)
+        # :m is the MC magnetization convention — and mean_spins is formed with the
+        # same arithmetic (pairwise sum on an all-active lattice), so they agree bitwise
         for k = 1:nm
-            @test SVector{3,Float64}(r.series[:m][:, k]) ≈ r.mean_spins[k] rtol = 1e-14
+            @test SVector{3,Float64}(r.series[:m][:, k]) == r.mean_spins[k]
         end
         # the observable contract feeds the SLCE energy: with b_ext = 0 the
         # recorded dynamical energy IS the SLCE energy, bitwise

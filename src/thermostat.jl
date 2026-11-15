@@ -282,9 +282,13 @@ end
 
 # The discrete filter for one run: the pinned s-domain sections mapped by the
 # bilinear transform ŝ = c·(1 − z⁻¹)/(1 + z⁻¹), c = 2/τ, τ = kT·dt/ħ — a pure
-# closed-form function of (kT, dt) (decision record Q2/Q4; the discrete PSD is
-# exactly θ_fit(x_w), x_w = c·tan(ωΔt/2), so there is no aliasing and the F1
-# certificate transfers verbatim). The τ ≤ _QT_MAX_TAU guard has already run.
+# closed-form function of (kT, dt) (decision record Q2/Q4). The discrete PSD is
+# exactly θ_fit(x_w) at the WARPED frequency x_w = c·tan(ωΔt/2), so there is no
+# aliasing and the F1 fit certificate transfers verbatim IN x_w. In the physical
+# frequency x = ħω/kT the warp adds a relative error θ(x_w)/θ(x) − 1 that grows with
+# x·τ: −0.4 % at x = 2 and −4.1 % at x = 4 at the τ = 0.1 bound, a quarter of that
+# (−1.0 % at x = 4) at the recommended τ = 0.05 — the "≤ 1 % at occupied modes"
+# behind that recommendation (header). The τ ≤ _QT_MAX_TAU guard has already run.
 function _build_quantum_filter(kt::Float64, dt::Float64)::ColoredNoiseFilter
     tau = kt * dt / HBAR_EV_FS
     c = 2.0 / tau
